@@ -1,0 +1,2954 @@
+{
+  "info": {
+    "_postman_id": "12e36d21-8cc5-586e-b976-c01e961521dd",
+    "name": "TradeCopierAPI",
+    "description": "All 76 calls of the API, version 1.2.0.\n\n1. Put your key into the variable `key` of this collection. A test key works on sample accounts, without a broker and without money.\n2. Send \"Look up this key\" in the folder Workspace. The answer says whether the key is for test or for live mode.\n3. Before every new order, change the variable `order_key`. While it stays the same, a second click on Send opens no second trade.\n\nDocs: https://tradecopierapi.com/docs/openapi/",
+    "version": "1.2.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "address",
+      "value": "https://api.tradecopierapi.com",
+      "type": "string",
+      "description": "Address of the API. It is the same in test and in live mode."
+    },
+    {
+      "key": "key",
+      "value": "",
+      "type": "string",
+      "description": "Your key, tca_test_… for the sample accounts. Do not share or export the collection with a key in it."
+    },
+    {
+      "key": "order_key",
+      "value": "order-1",
+      "type": "string",
+      "description": "Idempotency-Key of an order. Change it before every new order. As long as it stays the same, a second click on Send brings the first answer again and opens nothing."
+    },
+    {
+      "key": "account",
+      "value": "acc_7PRE0ZB65WNC",
+      "type": "string",
+      "description": "The account the calls ask for. This one is the main account of test mode, where every workspace has it."
+    },
+    {
+      "key": "ticket",
+      "value": "51234567",
+      "type": "string",
+      "description": "Ticket of a trade or of a pending order, from the answer to an order. The first order in fresh test mode gets this one."
+    },
+    {
+      "key": "route",
+      "value": "rt_6J1VC9TA3HQE",
+      "type": "string",
+      "description": "Id of a route, from the answer to \"Create a route\". This one is there at the start of test mode."
+    },
+    {
+      "key": "webhook",
+      "value": "wh_…",
+      "type": "string",
+      "description": "Id of a webhook, from the answer to \"Add a webhook\"."
+    },
+    {
+      "key": "delivery",
+      "value": "dl_…",
+      "type": "string",
+      "description": "Id of a delivery, from the answer to \"Send a test event\" or from \"List deliveries\"."
+    },
+    {
+      "key": "code",
+      "value": "…",
+      "type": "string",
+      "description": "The last part of the address of a feed, from the answer to \"Get the full address\"."
+    }
+  ],
+  "item": [
+    {
+      "name": "Workspace",
+      "description": "Your key, your limits, your use, your balance, and one switch that stops all copying.\n\nDocs: https://tradecopierapi.com/docs/limits/",
+      "item": [
+        {
+          "name": "Look up this key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/me",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "me"
+              ]
+            },
+            "description": "Says which workspace a key belongs to, whether it works in test or live mode, and whether it may trade. It changes nothing, so it is a good first call to see that a key works.\n\nDocs: https://tradecopierapi.com/docs/limits/#get-me"
+          },
+          "response": []
+        },
+        {
+          "name": "Get your limits",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/limits",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "limits"
+              ]
+            },
+            "description": "Shows how many requests this key has left in the running minute, how many accounts are connected and how many are possible. The call itself counts as a request.\n\nDocs: https://tradecopierapi.com/docs/limits/#get-limits"
+          },
+          "response": []
+        },
+        {
+          "name": "Get usage by day",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/usage",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "2",
+                  "description": "Number of days, with today as the last one.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Accounts, copies, refusals and requests of the last days, the oldest day first and today at the end. Days begin at 00:00 UTC, test and live are counted apart.\n\nDocs: https://tradecopierapi.com/docs/limits/#get-usage"
+          },
+          "response": []
+        },
+        {
+          "name": "Get balance and billing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/billing",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "billing"
+              ]
+            },
+            "description": "Your balance, the price of each product at the number of accounts you have, the paid places and the charges of the next 30 days. Money is added in the dashboard, never by API.\n\nDocs: https://tradecopierapi.com/docs/limits/#get-billing"
+          },
+          "response": []
+        },
+        {
+          "name": "Stop all copying",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/stop-all",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "stop-all"
+              ]
+            },
+            "description": "From now on no account of this mode opens anything new, neither a copy nor an order by API. Open trades stay open: copies between accounts still follow stops, targets and closes, and you can still close by API. A closing message or alert is refused until you allow copying again. Pending orders stay at the broker and are still filled when the price comes: delete them, or close the copies of their route.\n\nDocs: https://tradecopierapi.com/docs/limits/#stop-all"
+          },
+          "response": []
+        },
+        {
+          "name": "Allow copying again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/start-all",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "start-all"
+              ]
+            },
+            "description": "Ends the stop for all accounts of this mode. The routes go on with the next new trade. What a source opened in the meantime is not copied later, and a route that you paused stays paused.\n\nDocs: https://tradecopierapi.com/docs/limits/#start-all"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "description": "Connect your own MT4 and MT5 accounts, stop, replace or remove them, and set their rules and their loss protection.\n\nDocs: https://tradecopierapi.com/docs/accounts/",
+      "item": [
+        {
+          "name": "Find a broker server",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/servers",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "servers"
+              ],
+              "query": [
+                {
+                  "key": "platform",
+                  "value": "mt5",
+                  "description": "Only servers for this version of MetaTrader.",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "sample",
+                  "description": "Letters of the server name. With a space between them, each part must be found. Capitals do not matter.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Type a few letters of the server and get the exact names that hold them, those that begin with the letters first. The sign-in needs the name letter by letter. When yours is missing, ask us to add it with `POST /v1/servers/request`.\n\nDocs: https://tradecopierapi.com/docs/accounts/#find-servers"
+          },
+          "response": []
+        },
+        {
+          "name": "Ask for a missing server",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/servers/request",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "servers",
+                "request"
+              ]
+            },
+            "description": "Sends us the name of a server that `GET /v1/servers` does not have. A person looks at it, in test mode too, and answers by mail once it is in the list. The call charges nothing.\n\nDocs: https://tradecopierapi.com/docs/accounts/#ask-for-server",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platform\": \"mt5\",\n  \"server\": \"MyBroker-Live03\",\n  \"note\": \"mybroker.example\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check for a prop fund",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/prop-fund?server=SamplePropFirm-Challenge",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "prop-fund"
+              ],
+              "query": [
+                {
+                  "key": "server",
+                  "value": "SamplePropFirm-Challenge",
+                  "description": "Name of the server, as MetaTrader shows it."
+                },
+                {
+                  "key": "kind",
+                  "value": "copy",
+                  "description": "The product the prices are for.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Says whether a server belongs to a prop firm, before you connect anything. The answer has the notice for your customer and both ways with their prices: the shared IP address at the own risk of the customer, or a dedicated IP address with HFT. A firm we do not know has `firm` as `null`.\n\nDocs: https://tradecopierapi.com/docs/accounts/#check-prop-fund"
+          },
+          "response": []
+        },
+        {
+          "name": "Ask for a dedicated IP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/dedicated-ip",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "dedicated-ip"
+              ]
+            },
+            "description": "Sends us your wish for a server of your own with a dedicated IP address, on which HFT is supported. A person reads it, in test mode too, and answers by mail whether and when it can be set up. The call charges nothing and connects nothing.\n\nDocs: https://tradecopierapi.com/docs/accounts/#ask-for-dedicated-ip",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"copy\",\n  \"accounts\": 3,\n  \"server\": \"SamplePropFirm-Challenge\",\n  \"note\": \"From the first week of January.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "waiting_for_room",
+                  "description": "Only accounts in this state.",
+                  "disabled": true
+                },
+                {
+                  "key": "kind",
+                  "value": "copy",
+                  "description": "Only accounts of this kind.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "All accounts you have connected in this mode, the newest first. Removed ones are not in the list.\n\nDocs: https://tradecopierapi.com/docs/accounts/#list-accounts"
+          },
+          "response": []
+        },
+        {
+          "name": "Connect an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts"
+              ]
+            },
+            "description": "Adds an own MT4 or MT5 account and starts its MetaTrader in the cloud. The answer comes at once with the state `connecting`. Whether the broker took number and password shows later, in `state` and as an event. A new live account costs money unless a paid place is free: without `max_charge` the answer names the sum. A server of a prop firm needs `shared_ip_ok`.\n\nDocs: https://tradecopierapi.com/docs/accounts/#connect-account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platform\": \"mt5\",\n  \"login\": \"5012345\",\n  \"password\": \"the-trading-password\",\n  \"server\": \"SampleMarkets-Demo\",\n  \"label\": \"My MT5 account\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an account",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "One account with its state, its routes and its limits. When it is not connected, `state_text` says why and what to do.\n\nDocs: https://tradecopierapi.com/docs/accounts/#get-account"
+          },
+          "response": []
+        },
+        {
+          "name": "Rename an account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Changes your own name for the account. Copying goes on while you do it.\n\nDocs: https://tradecopierapi.com/docs/accounts/#rename-account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Main account, London\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove an account",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Ends all routes of the account, signs it out and deletes the stored password. This cannot be undone. Trades that are open stay open at the broker. A paid place stays yours until its month is over, and your next account of the same kind takes it.\n\nDocs: https://tradecopierapi.com/docs/accounts/#remove-account"
+          },
+          "response": []
+        },
+        {
+          "name": "Send a new password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/password",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "password"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "For an account whose password was changed at the broker or refused at the sign-in. MetaTrader signs in again, and until it is connected nothing is copied to or from this account. The password counts as a trading password.\n\nDocs: https://tradecopierapi.com/docs/accounts/#set-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"the-new-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Start an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/start",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "start"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Starts an account that you stopped, that was refused, or whose paid time has ended. After the paid time it costs money again, so it needs `max_charge`. A connected account stays as it is. Trades the source opened in the meantime are not copied later.\n\nDocs: https://tradecopierapi.com/docs/accounts/#start-account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"max_charge\": \"6.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stop an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/stop",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "stop"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Shuts down the MetaTrader of this account. Its open trades stay open at the broker, and nobody follows them any more: only the stops and targets that stand at the broker still work. The paid month goes on.\n\nDocs: https://tradecopierapi.com/docs/accounts/#stop-account"
+          },
+          "response": []
+        },
+        {
+          "name": "Restart an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/restart",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "restart"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Ends the MetaTrader of this account and signs in again. That can take up to two minutes, and in this time nothing is copied to or from it.\n\nDocs: https://tradecopierapi.com/docs/accounts/#restart-account"
+          },
+          "response": []
+        },
+        {
+          "name": "Replace an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/replace",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "replace"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Puts another MetaTrader account into the same place. Id, routes, rules and paid time stay, the loss protection counts from the new balance. Trades of the old login stay open at its broker and leave your lists. A server of a prop firm needs `shared_ip_ok` again.\n\nDocs: https://tradecopierapi.com/docs/accounts/#replace-account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platform\": \"mt5\",\n  \"login\": \"5099999\",\n  \"password\": \"the-trading-password\",\n  \"server\": \"SampleMarkets-Demo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get the rules of an account",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/rules",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "rules"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_4VQD9SB27MXP",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "How an account of the kind `telegram` or `tradingview` trades: lots, stops, targets, limits, hours. One set counts for all its channels or feeds. An account of the kind `copy` has none: its rules are in the route.\n\nDocs: https://tradecopierapi.com/docs/telegram/#get-rules"
+          },
+          "response": []
+        },
+        {
+          "name": "Set the rules of an account",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/rules",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "rules"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_8TWN5CE61RKG",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Replaces the whole set. What is missing gets its default back, so read the rules first, change what you want and send everything back. The next message or alert is traded by the new rules. Break-even and trailing stop also count for trades that are open.\n\nDocs: https://tradecopierapi.com/docs/telegram/#set-rules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lots\": {\n    \"mode\": \"risk_percent\",\n    \"value\": 1,\n    \"max\": 0.5\n  },\n  \"stop_required\": true,\n  \"default_stop_pips\": 0,\n  \"targets\": {\n    \"use\": [\n      1,\n      2\n    ]\n  },\n  \"limits\": {\n    \"max_open\": 4,\n    \"max_age_seconds\": 30\n  },\n  \"break_even\": {\n    \"after_target\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set loss protection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/protection",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "protection"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Stops an account when a day or the whole account has lost too much, whatever its routes say. An open trade can reach the limit too, without any new one. This is no stop loss at the broker: a fast market can go past it. Setting it again frees an account that had reached its limit, unless the new limit is reached as well.\n\nDocs: https://tradecopierapi.com/docs/accounts/#set-protection",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"daily_loss_percent\": 4,\n  \"total_loss_percent\": 8,\n  \"then\": \"stop_copying\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reading an account",
+      "description": "Balance, open trades, pending orders, past deals, symbols, candles and a stream of prices.\n\nDocs: https://tradecopierapi.com/docs/accounts/",
+      "item": [
+        {
+          "name": "Get balance and margin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/balance",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "balance"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Balance, equity and margin of the account at this moment, in its own currency.\n\nDocs: https://tradecopierapi.com/docs/accounts/#get-balance"
+          },
+          "response": []
+        },
+        {
+          "name": "List open trades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/positions",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "positions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_9K2M7QXA41TD",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "All trades that are open on this account, the newest first: copies, orders by API and trades you opened by hand. `route` tells the copies from the others.\n\nDocs: https://tradecopierapi.com/docs/accounts/#list-positions"
+          },
+          "response": []
+        },
+        {
+          "name": "List pending orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/orders",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Limit and stop orders that still wait for their price. When one is filled, it moves to the open trades and keeps its ticket.\n\nDocs: https://tradecopierapi.com/docs/accounts/#list-orders"
+          },
+          "response": []
+        },
+        {
+          "name": "List past deals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/history",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "description": "How many days to go back.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_9K2M7QXA41TD",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Deals of the last days, starting with the newest one. 90 days is as far as it goes back. A trade has one deal that opened it and at least one that closed it. A partial close is a deal of its own.\n\nDocs: https://tradecopierapi.com/docs/accounts/#list-history"
+          },
+          "response": []
+        },
+        {
+          "name": "Read the account log",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/log",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "log"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "What happened in the MetaTrader of this account, in plain sentences: sign-ins, opened and closed trades, refused orders. Works also while the account is not connected. Lines are kept for 90 days.\n\nDocs: https://tradecopierapi.com/docs/accounts/#get-log"
+          },
+          "response": []
+        },
+        {
+          "name": "List symbols",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/symbols",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "symbols"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_5TGH1VY93JQS",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "All symbols of this broker under its own names, with digits, lot steps and the smallest distance for a stop.\n\nDocs: https://tradecopierapi.com/docs/price-stream/#list-symbols"
+          },
+          "response": []
+        },
+        {
+          "name": "Get a symbol",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/symbols/:symbol",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "symbols",
+                ":symbol"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_5TGH1VY93JQS",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "symbol",
+                  "value": "XAUUSD",
+                  "description": "Name of the symbol. The plain name and the name at the broker both work."
+                }
+              ]
+            },
+            "description": "One symbol of this broker. The plain name is enough: `XAUUSD` finds `GOLD` at one broker and `XAUUSD.r` at another.\n\nDocs: https://tradecopierapi.com/docs/price-stream/#get-symbol"
+          },
+          "response": []
+        },
+        {
+          "name": "Get a price",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/symbols/:symbol/price",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "symbols",
+                ":symbol",
+                "price"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "acc_5TGH1VY93JQS",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "symbol",
+                  "value": "XAUUSD",
+                  "description": "Name of the symbol. The plain name and the name at the broker both work."
+                }
+              ]
+            },
+            "description": "Bid and ask of one symbol at this moment. To watch a price take the stream, it needs one request an hour.\n\nDocs: https://tradecopierapi.com/docs/price-stream/#get-price"
+          },
+          "response": []
+        },
+        {
+          "name": "List candles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/symbols/:symbol/candles",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "symbols",
+                ":symbol",
+                "candles"
+              ],
+              "query": [
+                {
+                  "key": "timeframe",
+                  "value": "H1",
+                  "description": "Length of a candle: `M` stands for minutes, `H` for hours, `D` for a day.",
+                  "disabled": true
+                },
+                {
+                  "key": "count",
+                  "value": "2",
+                  "description": "Number of candles, counted back from now.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Candles in one answer, when you want them in pages. Without it all of `count` come at once.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "symbol",
+                  "value": "EURUSD",
+                  "description": "Name of the symbol. The plain name and the name at the broker both work."
+                }
+              ]
+            },
+            "description": "Candles from now back in time, made from bid prices. The one at the top is still running, so its values change until its time is over.\n\nDocs: https://tradecopierapi.com/docs/price-stream/#list-candles"
+          },
+          "response": []
+        },
+        {
+          "name": "Stream prices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/prices?symbols=EURUSD,XAUUSD",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "prices"
+              ],
+              "query": [
+                {
+                  "key": "symbols",
+                  "value": "EURUSD,XAUUSD",
+                  "description": "Up to 20 symbols with commas between them, like `EURUSD,XAUUSD`. Plain names are enough."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "An open connection that sends a price each time bid or ask of a symbol changes, for up to 20 symbols (server-sent events). After one hour it ends with the event `bye`, then connect again. A workspace can have five streams open at the same time.\n\nDocs: https://tradecopierapi.com/docs/price-stream/#stream-prices"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "Open, change and close trades of a connected account from your own code.\n\nDocs: https://tradecopierapi.com/docs/orders/",
+      "item": [
+        {
+          "name": "Place an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{order_key}}",
+                "description": "Needed here, so that no order is sent twice. A text of your own that names this one order, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again. A new order needs a new text."
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/orders",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "orders"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Opens a trade at the market, or leaves a pending order at the broker. We send it to the broker once and never try it again. When the answer gets lost, send it once more with the same `Idempotency-Key`: you get the first answer and no second order. If the account is a source, its routes copy this trade like any other.\n\nDocs: https://tradecopierapi.com/docs/orders/#place-order",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"market\",\n  \"side\": \"buy\",\n  \"symbol\": \"EURUSD\",\n  \"lots\": 0.2,\n  \"stop\": 1.0817,\n  \"target\": 1.0892\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a pending order",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/orders/:ticket",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "orders",
+                ":ticket"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "ticket",
+                  "value": "{{ticket}}",
+                  "description": "Ticket of the pending order."
+                }
+              ]
+            },
+            "description": "Moves the price, the stop or the target of an order that still waits. Its lots cannot be changed: delete it and place a new one. Pending copies move with it.\n\nDocs: https://tradecopierapi.com/docs/orders/#change-order",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1.074\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel a pending order",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/orders/:ticket",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "orders",
+                ":ticket"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "ticket",
+                  "value": "{{ticket}}",
+                  "description": "Ticket of the pending order."
+                }
+              ]
+            },
+            "description": "Deletes an order that is not filled yet, and its pending copies with it. Once it is filled it is a trade, and a trade has to be closed.\n\nDocs: https://tradecopierapi.com/docs/orders/#cancel-order"
+          },
+          "response": []
+        },
+        {
+          "name": "Move stop and target",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/positions/:ticket",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "positions",
+                ":ticket"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "ticket",
+                  "value": "{{ticket}}",
+                  "description": "Ticket of the open trade."
+                }
+              ]
+            },
+            "description": "Changes stop and target of an open trade, or moves the stop to the entry price. Copies follow, except on routes that have `copy.stops` switched off.\n\nDocs: https://tradecopierapi.com/docs/orders/#change-position",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stop\": 1.08,\n  \"target\": 1.0912\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Close a trade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "close-{{order_key}}",
+                "description": "Needed here, so that no order is sent twice. A text of your own that names this one order, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again. A new order needs a new text."
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/positions/:ticket/close",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "positions",
+                ":ticket",
+                "close"
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                },
+                {
+                  "key": "ticket",
+                  "value": "{{ticket}}",
+                  "description": "Ticket of the open trade."
+                }
+              ]
+            },
+            "description": "Closes an open trade at the market, all of it or a part. Its copies are closed by the same share. This works also after a loss limit and while everything is stopped.\n\nDocs: https://tradecopierapi.com/docs/orders/#close-position",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lots\": 0.1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List orders sent by API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/accounts/:account/order-log",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "accounts",
+                ":account",
+                "order-log"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "account",
+                  "value": "{{account}}",
+                  "description": "Id of the account."
+                }
+              ]
+            },
+            "description": "Every order, change and close that came in by API for this account, with its result and its request id, the newest first. Lines are kept for 90 days.\n\nDocs: https://tradecopierapi.com/docs/orders/#list-order-log"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Routes",
+      "description": "A route joins one source to one account and says how its trades are copied.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/",
+      "item": [
+        {
+          "name": "List routes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/routes",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "acc_9K2M7QXA41TD",
+                  "description": "Only routes of this source: id of an account, a channel or a feed.",
+                  "disabled": true
+                },
+                {
+                  "key": "target",
+                  "value": "acc_7PRE0ZB65WNC",
+                  "description": "Only routes to this account.",
+                  "disabled": true
+                },
+                {
+                  "key": "state",
+                  "value": "copying",
+                  "description": "Only routes in this state.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "All routes of this mode, the newest first. You can ask for those of one source, of one target or in one state.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/#list-routes"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/routes",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ]
+            },
+            "description": "Joins one source to one account. Copying begins with the next trade: what is open at the source already is not copied. For five receivers create five routes, each with a lot rule of its own. With a channel or a feed as source the rules belong to the target and count for all its channels or feeds.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/#create-route",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": {\n    \"account\": \"acc_9K2M7QXA41TD\"\n  },\n  \"target\": \"acc_7PRE0ZB65WNC\",\n  \"lots\": {\n    \"mode\": \"multiplier\",\n    \"value\": 0.5\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/routes/:route",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route"
+              ],
+              "variable": [
+                {
+                  "key": "route",
+                  "value": "{{route}}",
+                  "description": "Id of the route."
+                }
+              ]
+            },
+            "description": "One route with its rules, its state and the number of copies that are open.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/#get-route"
+          },
+          "response": []
+        },
+        {
+          "name": "Change, pause or start a route",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/routes/:route",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route"
+              ],
+              "variable": [
+                {
+                  "key": "route",
+                  "value": "{{route}}",
+                  "description": "Id of the route."
+                }
+              ]
+            },
+            "description": "Send only what changes, everything else stays. New lot rules and limits count from the next trade on, open copies keep their size. A paused route opens nothing new. Between accounts it still follows closes, stops and targets; with a channel or a feed as source it follows nothing, not even a closing message.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/#change-route",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lots\": {\n    \"mode\": \"risk_percent\",\n    \"value\": 1,\n    \"max\": 1\n  },\n  \"limits\": {\n    \"daily_loss_percent\": 4\n  },\n  \"symbols\": {\n    \"except\": [\n      \"XAUUSD\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a route",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/routes/:route",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route"
+              ],
+              "variable": [
+                {
+                  "key": "route",
+                  "value": "{{route}}",
+                  "description": "Id of the route."
+                }
+              ]
+            },
+            "description": "Ends the copying for good. Its copies stay at the broker as ordinary trades and pending orders, and nothing closes them when the source closes. To end them too, call `close-copies` first.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/#delete-route"
+          },
+          "response": []
+        },
+        {
+          "name": "Close all copies of a route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/routes/:route/close-copies",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route",
+                "close-copies"
+              ],
+              "variable": [
+                {
+                  "key": "route",
+                  "value": "{{route}}",
+                  "description": "Id of the route."
+                }
+              ]
+            },
+            "description": "Closes every open copy of this route at the market and deletes the pending ones. The route goes on copying new trades: pause it first if it should end here. The account has to be connected.\n\nDocs: https://tradecopierapi.com/docs/trade-copier/#close-copies"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Telegram",
+      "description": "Sign in with your own Telegram account, choose channels and see how each message was read.\n\nDocs: https://tradecopierapi.com/docs/telegram/",
+      "item": [
+        {
+          "name": "Get the Telegram sign-in",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/telegram",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram"
+              ]
+            },
+            "description": "Whether somebody is signed in, and who. A workspace has one Telegram sign-in for each mode.\n\nDocs: https://tradecopierapi.com/docs/telegram/#get-telegram"
+          },
+          "response": []
+        },
+        {
+          "name": "Read edited messages",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram"
+              ]
+            },
+            "description": "Decides whether a message is read again after its author has edited it. This is off at the start, so only the first version of a message counts.\n\nDocs: https://tradecopierapi.com/docs/telegram/#change-telegram",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"read_edits\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign out of Telegram",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/telegram",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram"
+              ]
+            },
+            "description": "Ends the session and deletes it. Until somebody signs in again nothing is read and nothing is copied, not even a closing message. Routes and open trades stay as they are.\n\nDocs: https://tradecopierapi.com/docs/telegram/#end-telegram"
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in with a phone number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram/sign-in",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "sign-in"
+              ]
+            },
+            "description": "Asks Telegram to send a code to the app of this person. The sign-in adds a device to the Telegram account, so show the notice about it first. No message is read before you switch a channel on or make a route from it.\n\nDocs: https://tradecopierapi.com/docs/telegram/#start-telegram",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+44 7700 900123\",\n  \"notice_seen\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send the code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram/sign-in/code",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "sign-in",
+                "code"
+              ]
+            },
+            "description": "Hands in the code from the Telegram app. With a two-step password on the account the state becomes `password_needed`, otherwise the person is signed in. The code only passes through and is not stored.\n\nDocs: https://tradecopierapi.com/docs/telegram/#send-telegram-code",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"22222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send the two-step password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram/sign-in/password",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "sign-in",
+                "password"
+              ]
+            },
+            "description": "Needed only in the state `password_needed`: the password this person has set in Telegram for new devices. It only passes through and is not stored.\n\nDocs: https://tradecopierapi.com/docs/telegram/#send-telegram-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"the-two-step-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check the QR sign-in",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/telegram/qr",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "qr"
+              ]
+            },
+            "description": "Whether the code was scanned. Ask every two or three seconds while the state is `waiting`. When no QR sign-in is running, the answer is 404.\n\nDocs: https://tradecopierapi.com/docs/telegram/#get-telegram-qr"
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in with a QR code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram/qr",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "qr"
+              ]
+            },
+            "description": "Gives a text to draw as a QR code. The person scans it with the Telegram app within 60 seconds, a phone number is not needed. Show the notice about the new device first.\n\nDocs: https://tradecopierapi.com/docs/telegram/#start-telegram-qr",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notice_seen\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List channels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/telegram/channels",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "channels"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "false",
+                  "description": "`true` asks Telegram for the present list first, which takes longer. Needed after this person has joined or left a channel.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Channels, groups and chats of the person who is signed in. Only those with `reading` switched on are read.\n\nDocs: https://tradecopierapi.com/docs/telegram/#list-channels"
+          },
+          "response": []
+        },
+        {
+          "name": "Change a channel",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram/channels/:channel",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "channels",
+                ":channel"
+              ],
+              "variable": [
+                {
+                  "key": "channel",
+                  "value": "ch_77QD2XK8ME4R",
+                  "description": "Id of the channel."
+                }
+              ]
+            },
+            "description": "Switches reading on or off and sets a lot, a symbol or a topic for this one channel. Its lot counts on every account that follows it and comes before the lot rule of the account. Leaving a field out keeps it, `null` takes it away.\n\nDocs: https://tradecopierapi.com/docs/telegram/#change-channel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reading\": true,\n  \"fixed_lot\": 0.05\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/telegram/messages",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "channel",
+                  "value": "ch_77QD2XK8ME4R",
+                  "description": "Only messages of this channel.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Messages of the channels that are read, the newest first, each with what was read in it and what every account made of it. Kept for 30 days.\n\nDocs: https://tradecopierapi.com/docs/telegram/#list-messages"
+          },
+          "response": []
+        },
+        {
+          "name": "Test a message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/telegram/test-message",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "telegram",
+                "test-message"
+              ]
+            },
+            "description": "Reads a text exactly as a message of a channel is read, and says what was found in it. Nothing is traded, nothing is stored.\n\nDocs: https://tradecopierapi.com/docs/telegram/#test-message",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"GOLD BUY 2640 - 2636\\nSL 2630\\nTP1 2650\\nTP2 2660\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TradingView",
+      "description": "Feeds with a secret address for your alerts, and everything that came in there.\n\nDocs: https://tradecopierapi.com/docs/tradingview/",
+      "item": [
+        {
+          "name": "List feeds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/feeds",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "feeds"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Your feeds with their settings, the number of alerts today and the routes that use them.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#list-feeds"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a feed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/feeds",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "feeds"
+              ]
+            },
+            "description": "Makes a secret address for your alerts. Put it into the webhook field of the alert and join the feed to an account with a route. The complete address stands in this answer, in lists only its first characters.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#create-feed",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Breakout strategy\",\n  \"opposite\": \"close\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change or pause a feed",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/feeds/:feed",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "feeds",
+                ":feed"
+              ],
+              "variable": [
+                {
+                  "key": "feed",
+                  "value": "fd_3XWB6CN20LPA",
+                  "description": "Id of the feed."
+                }
+              ]
+            },
+            "description": "Send only what changes. A paused feed still takes alerts and lists them, but none of them trades, not even a closing one.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#change-feed",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"opposite\": \"keep\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a feed",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/feeds/:feed",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "feeds",
+                ":feed"
+              ],
+              "variable": [
+                {
+                  "key": "feed",
+                  "value": "fd_3XWB6CN20LPA",
+                  "description": "Id of the feed."
+                }
+              ]
+            },
+            "description": "Its address stops working at once, and its routes end. Open trades stay open, and no alert closes them any more.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#delete-feed"
+          },
+          "response": []
+        },
+        {
+          "name": "Get the full address",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/feeds/:feed/address",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "feeds",
+                ":feed",
+                "address"
+              ],
+              "variable": [
+                {
+                  "key": "feed",
+                  "value": "fd_3XWB6CN20LPA",
+                  "description": "Id of the feed."
+                }
+              ]
+            },
+            "description": "Shows the complete address once more. Whoever knows it can send trades, so the key must be one that may trade, and each look is noted in the diary of the workspace.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#get-feed-address"
+          },
+          "response": []
+        },
+        {
+          "name": "Make a new address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/feeds/:feed/rotate",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "feeds",
+                ":feed",
+                "rotate"
+              ],
+              "variable": [
+                {
+                  "key": "feed",
+                  "value": "fd_3XWB6CN20LPA",
+                  "description": "Id of the feed."
+                }
+              ]
+            },
+            "description": "Gives the feed another address, for example because somebody has seen the old one. The old one stops at once: alerts that still use it are lost until you change them in TradingView.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#rotate-feed"
+          },
+          "response": []
+        },
+        {
+          "name": "List alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/tradingview/alerts",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "tradingview",
+                "alerts"
+              ],
+              "query": [
+                {
+                  "key": "feed",
+                  "value": "fd_3XWB6CN20LPA",
+                  "description": "Only alerts of this feed.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "All alerts of the last 30 days, the newest first, refused ones too. `reading` is what was understood, `results` what came of it on each account.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#list-alerts"
+          },
+          "response": []
+        },
+        {
+          "name": "Send an alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/tv/:code",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "tv",
+                ":code"
+              ],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "{{code}}",
+                  "description": "The secret code of the feed. It stands in the address you got when you made it."
+                }
+              ]
+            },
+            "description": "TradingView calls this address when an alert fires. It takes no key, the code in the address is the secret. The answer only says that the alert has come in. What became of it stands in the list of alerts and in the events.\n\nDocs: https://tradecopierapi.com/docs/tradingview/#receive-alert",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"breakout@1\",\n  \"symbol\": \"EURUSD\",\n  \"type\": \"buy\",\n  \"sl_points\": 250,\n  \"tp_points\": 500,\n  \"time\": \"2026-12-22T09:41:07Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Events and webhooks",
+      "description": "What became of every trade, as a list or sent to your server with a signature.\n\nDocs: https://tradecopierapi.com/docs/webhooks/",
+      "item": [
+        {
+          "name": "List events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/events",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "route",
+                  "value": "{{route}}",
+                  "description": "Only events of this route.",
+                  "disabled": true
+                },
+                {
+                  "key": "account",
+                  "value": "acc_7PRE0ZB65WNC",
+                  "description": "Only events of this account. For copies this is the target.",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "copy.opened",
+                  "description": "Only events of this type.",
+                  "disabled": true
+                },
+                {
+                  "key": "result",
+                  "value": "copied",
+                  "description": "Only copies with this result.\n\n- `copied`: the copy was opened, changed or closed\n- `refused`: it was not, and `reason` says why",
+                  "disabled": true
+                },
+                {
+                  "key": "reason",
+                  "value": "too_old",
+                  "description": "Only refusals with this reason.",
+                  "disabled": true
+                },
+                {
+                  "key": "since",
+                  "value": "2026-12-22T09:41:07Z",
+                  "description": "Only events from this time on, with a time zone: `2026-12-22T09:41:07Z`.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "What happened to trades, accounts, messages and alerts, the newest first, at most 90 days back. After your server was away, ask with `since` for everything it has missed.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#list-events"
+          },
+          "response": []
+        },
+        {
+          "name": "List webhooks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/webhooks",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Your addresses with their events, and whether they answer. The secret is not shown.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#list-webhooks"
+          },
+          "response": []
+        },
+        {
+          "name": "Add a webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/webhooks",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks"
+              ]
+            },
+            "description": "Every event of the types you choose is sent to this address as a signed POST. The secret for checking the signature stands in this answer and is never shown again. Each mode has room for five addresses. The owner of the workspace gets a mail about every new one.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#create-webhook",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"https://example.com/copier-events\",\n  \"events\": [\n    \"copy.opened\",\n    \"copy.refused\"\n  ],\n  \"label\": \"My server\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change a webhook",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/webhooks/:webhook",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                ":webhook"
+              ],
+              "variable": [
+                {
+                  "key": "webhook",
+                  "value": "{{webhook}}",
+                  "description": "Id of the webhook."
+                }
+              ]
+            },
+            "description": "Send only what changes: address, events, name, on or off. Switching it off also ends the tries that still wait.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#change-webhook",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"events\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a webhook",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/webhooks/:webhook",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                ":webhook"
+              ],
+              "variable": [
+                {
+                  "key": "webhook",
+                  "value": "{{webhook}}",
+                  "description": "Id of the webhook."
+                }
+              ]
+            },
+            "description": "Nothing is sent to this address any more, and the list of its deliveries goes with it. The events themselves stay in the event list.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#delete-webhook"
+          },
+          "response": []
+        },
+        {
+          "name": "Make a new secret",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/webhooks/:webhook/rotate",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                ":webhook",
+                "rotate"
+              ],
+              "variable": [
+                {
+                  "key": "webhook",
+                  "value": "{{webhook}}",
+                  "description": "Id of the webhook."
+                }
+              ]
+            },
+            "description": "Gives the webhook another secret and shows it once. For 24 hours each call carries two signatures, one for each secret, so you can change your server without losing an event.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#rotate-webhook-secret"
+          },
+          "response": []
+        },
+        {
+          "name": "Send a test event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/webhooks/:webhook/test",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                ":webhook",
+                "test"
+              ],
+              "variable": [
+                {
+                  "key": "webhook",
+                  "value": "{{webhook}}",
+                  "description": "Id of the webhook."
+                }
+              ]
+            },
+            "description": "Sends an event of the type `ping` to this address, also while the webhook is off. It is sent once, and a failure has no consequence.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#test-webhook"
+          },
+          "response": []
+        },
+        {
+          "name": "List deliveries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{address}}/v1/webhooks/:webhook/deliveries",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                ":webhook",
+                "deliveries"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Entries in one answer.",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "description": "Where to go on: `next_cursor` of the answer before. Leave it out for the first page.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "webhook",
+                  "value": "{{webhook}}",
+                  "description": "Id of the webhook."
+                }
+              ]
+            },
+            "description": "Every try to reach this address in the last 14 days: the status your server gave, the time it took and the first 500 characters of its answer.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#list-deliveries"
+          },
+          "response": []
+        },
+        {
+          "name": "Send an event again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/deliveries/:delivery/send-again",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "deliveries",
+                ":delivery",
+                "send-again"
+              ],
+              "variable": [
+                {
+                  "key": "delivery",
+                  "value": "{{delivery}}",
+                  "description": "Id of the delivery."
+                }
+              ]
+            },
+            "description": "Sends the event of this delivery once more, for example after a fault of your server. The `id` of the event stays the same, so your server can see that it is a repeat. The webhook has to be on.\n\nDocs: https://tradecopierapi.com/docs/webhooks/#send-again"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Test mode",
+      "description": "Trades on sample accounts, so that everything can be tried without a broker. A test key only.\n\nDocs: https://tradecopierapi.com/docs/test-mode/",
+      "item": [
+        {
+          "name": "Make a test trade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/test/trades",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "test",
+                "trades"
+              ]
+            },
+            "description": "Opens, changes or closes a trade on a sample account, or sends a message to a sample channel or an alert to a sample feed. The answer holds every event that followed. It takes a test key and works 2,000 times a day.\n\nDocs: https://tradecopierapi.com/docs/test-mode/#send-test-trade",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"open\",\n  \"side\": \"buy\",\n  \"symbol\": \"EURUSD\",\n  \"lots\": 1,\n  \"stop\": 1.0817,\n  \"target\": 1.0892\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset test mode",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "A text of your own that names this one request, for example a UUID: up to 64 visible characters without spaces. When you repeat the request with the same text within 24 hours, you get the first answer again and nothing happens twice.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{address}}/v1/test/reset",
+              "host": [
+                "{{address}}"
+              ],
+              "path": [
+                "v1",
+                "test",
+                "reset"
+              ]
+            },
+            "description": "Puts the sample accounts, routes, channels and feeds back to the first day. What you added to them is gone, and the sample feeds get new addresses. Keys, webhooks, events and counters stay.\n\nDocs: https://tradecopierapi.com/docs/test-mode/#reset-test"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

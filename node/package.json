@@ -1,0 +1,40 @@
+{
+  "name": "tradecopierapi",
+  "version": "1.2.0",
+  "description": "Client for TradeCopierAPI: copies trades between MetaTrader accounts and turns Telegram messages and TradingView alerts into trades",
+  "homepage": "https://tradecopierapi.com/docs/sdks/",
+  "license": "MIT",
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "mt4",
+    "mt5",
+    "metatrader",
+    "copy-trading",
+    "trade-copier",
+    "telegram",
+    "tradingview",
+    "webhook",
+    "forex",
+    "api-client"
+  ],
+  "bugs": {
+    "email": "support@tradecopierapi.com"
+  },
+  "author": "TradeCopierAPI <support@tradecopierapi.com> (https://tradecopierapi.com)"
+}

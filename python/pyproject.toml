@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradecopierapi"
+version = "1.2.0"
+description = "Client for TradeCopierAPI: copies trades between MetaTrader accounts and turns Telegram messages and TradingView alerts into trades"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "TradeCopierAPI", email = "support@tradecopierapi.com" }]
+keywords = ["mt4", "mt5", "metatrader", "copy-trading", "trade-copier", "telegram", "tradingview", "webhook", "forex", "api-client"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://tradecopierapi.com/"
+Documentation = "https://tradecopierapi.com/docs/python/"
+Changelog = "https://tradecopierapi.com/changelog/"
+
+[tool.setuptools]
+packages = ["tradecopierapi"]
+
+[tool.setuptools.package-data]
+tradecopierapi = ["py.typed"]
