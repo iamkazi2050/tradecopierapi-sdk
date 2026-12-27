@@ -1,0 +1,6 @@
+site_name: TradeCopierAPI clients
+site_description: Python and Node.js clients for TradeCopierAPI, the REST API that copies trades between MT4 and MT5 accounts.
+repo_url: https://github.com/iamkazi2050/tradecopierapi-sdk
+theme:
+  name: readthedocs
+exclude_docs: requirements.txt
